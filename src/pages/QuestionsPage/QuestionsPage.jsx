@@ -1,23 +1,34 @@
-import { useState } from "react";
 import { FiltersPanel } from "../../features/filters/components/FiltersPanel/FiltersPanel";
 import { QuestionsSection } from "../../features/questions/components/QuestionsSection/QuestionsSection";
 import { useQuestions } from "../../features/questions/hooks/useQuestions";
-import { INITIAL_FILTERS } from "../../features/filters/constants";
 import styles from "./QuestionsPage.module.css";
+import { useSearchParams } from "react-router";
+import { parseUrlParams } from "../../features/filters/lib/parseUrlParams";
+import { buildUrlParams } from "../../features/filters/lib/buildUrlParams";
+import { useMemo } from "react";
 
 
 export function QuestionsPage() {
 
-    const [page, setPage] = useState(1);
-    const [filters, setFilters] = useState(INITIAL_FILTERS);
+    const [searchParams, setSearchParams] = useSearchParams();
+    const { filters, page } = useMemo(() => parseUrlParams(searchParams), [searchParams]);
     const {isLoading, isError, questions, totalPages} = useQuestions(page, filters);
 
     const handleFiltersChange = (key, value) => {
-        setFilters(prev => ({
-            ...prev,
-            [key]: value
-        }));
-        setPage(1);
+        setSearchParams(prev => {
+            const current = parseUrlParams(prev).filters;
+
+            return buildUrlParams({
+                ...current,
+                [key]: value
+            }, 1);
+        })
+    }
+
+    const handlePageChange = (newPage) => {
+        setSearchParams(prev => {
+            return buildUrlParams(parseUrlParams(prev).filters, newPage)
+        });
     }
 
     return (
@@ -28,7 +39,7 @@ export function QuestionsPage() {
                 questions={questions} 
                 totalPages={totalPages} 
                 currentPage={page} 
-                onPageChange={setPage}
+                onPageChange={handlePageChange}
             />
             <FiltersPanel filters={filters} onFiltersChange={handleFiltersChange}/>
         </main>
