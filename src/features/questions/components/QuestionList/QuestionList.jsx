@@ -10,6 +10,7 @@ export function QuestionList({ isLoading, isError, questions }) {
             {questions.map(question =>
                 <QuestionItem
                     key={question.id}
+                    id={question.id}
                     title={question.title}
                     answer={question.answer}
                     rating={question.rating}
