@@ -54,7 +54,10 @@ export const fetchQuestions = async (page, filters, controllerSignal) => {
                 id: question.id,
                 title: question.title,
                 //так как рендерю сырую разметку с сервера на всякий случай чищу от скриптов
-                answer: DOMPurify.sanitize(question.shortAnswer),
+                answer: DOMPurify.sanitize(question.shortAnswer, {
+                    FORBID_TAGS: ['style'],
+                    FORBID_ATTR: ['style'],
+                }),
                 rating: Number.isFinite(question.rate) ? question.rate : '—',
                 complexity: Number.isFinite(question.complexity) ? question.complexity : '—'
             }
