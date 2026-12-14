@@ -1,0 +1,12 @@
+/* Некликабельная метка: внешне в одном стиле с Chip, но без hover и курсора,
+   чтобы не обещать действие, которого нет */
+.tag {
+    display: inline-block;
+    padding: 8px 14px;
+    border: 1px solid var(--color-accent);
+    border-radius: var(--radius-m);
+    background-color: var(--color-surface);
+    color: var(--color-text);
+    font-size: 16px;
+    line-height: 1.5;
+}
