@@ -1,5 +1,6 @@
 import { useId, useState } from "react";
 import { QuestionMeta } from "../QuestionMeta/QuestionMeta";
+import { AnswerContent } from "../AnswerContent/AnswerContent";
 import styles from "./QuestionItem.module.css";
 import { Link } from "react-router";
 
@@ -26,7 +27,7 @@ export function QuestionItem({ id, title, answer, rating, complexity }) {
             </h3>
             <div className={styles.body} id={questionInfoId} hidden={!isOpen}>
                 <QuestionMeta rating={rating} complexity={complexity}/>
-                <div className={styles.answer} dangerouslySetInnerHTML={{__html: answer}}/>
+                <AnswerContent html={answer} className={styles.answer}/>
                 <Link to={`/questions/${id}`}>
                     Подробнее<span className="visually-hidden">: {title}</span>
                 </Link>

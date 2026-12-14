@@ -85,7 +85,7 @@ QuestionsPage                  ← читает параметры запрос�
 │   │       ├── (шапка) заголовок + шеврон
 │   │       └── (тело)
 │   │           ├── QuestionMeta     ← рейтинг, сложность (<dl>)
-│   │           ├── answer (HTML)
+│   │           ├── AnswerContent    ← HTML ответа + все его стили
 │   │           └── «Подробнее»      ← Link на /questions/:id
 │   └── Pagination
 │
@@ -108,10 +108,12 @@ QuestionDetailPage             ← useParams → id, useQuestion(id); загру
 │   ├── QuestionHeader         ← картинка-заглушка, title, description
 │   ├── (Предыдущий / Следующий — ОТЛОЖЕНО)
 │   ├── AnswerCard             «Краткий ответ» (shortAnswer)
+│   │   └── AnswerContent
 │   └── AnswerCard             «Развёрнутый ответ» (longAnswer), сворачивается: «Развернуть»
+│       └── AnswerContent
 └── QuestionDetails (aside)
-    ├── уровень: сложность, рейтинг
-    ├── навыки (questionSkills → title, без иконок, не кликабельные)
+    ├── уровень: QuestionMeta
+    ├── навыки: Tag ×N (questionSkills → title, без иконок, не кликабельные)
     ├── ключевые слова (keywords → «#слово», просто текст)
     └── автор (createdBy.username)
 ```
@@ -149,7 +151,8 @@ src/
 │   ├── questions/
 │   │   ├── components/   QuestionsSection, QuestionList, QuestionItem,
 │   │   │                 QuestionMeta,
-│   │   │                 QuestionHeader, AnswerCard, QuestionDetails
+│   │   │                 AnswerContent, QuestionHeader, AnswerCard,
+│   │   │                 QuestionDetails
 │   │   ├── hooks/        useQuestions.js, useQuestion.js
 │   │   ├── api/          fetchQuestions.js, fetchQuestion.js
 │   │   ├── lib/          общая очистка HTML ответа (DOMPurify)
@@ -161,7 +164,7 @@ src/
 │       └── constants.js  опции сложности и рейтинга
 └── shared/
     ├── api/              config.js  (API_BASE_URL — общий адрес сервера для всех запросов)
-    ├── ui/               Pagination, Chip, Badge, SearchIcon
+    ├── ui/               Pagination, Chip, Tag, SearchIcon
     ├── hooks/            useDebounce.js
     └── lib/              getPageRange.js
 ```
@@ -204,9 +207,10 @@ src/
    - Размер страницы — константа `PAGE_SIZE` в `features/questions/constants.js`. Её использует только `fetchQuestions`: подставляет в `limit` и считает `totalPages = Math.ceil(total / limit)` по данным ответа. Адаптер возвращает `{ questions, totalPages }`.
    - `Pagination` (в `shared/ui`) не импортирует `PAGE_SIZE` и не знает про `total`: получает пропсами `currentPage`, `totalPages`, `onPageChange`. `onPageChange` вызывается с номером страницы (числом). Кнопки «Назад» / «Вперёд» блокируются (`disabled`) на первой / последней странице. При `totalPages === 0` (данные ещё не пришли) пагинация не рендерится.
 5. Строка запроса собирается в одном месте, в `fetchQuestions`. Компоненты и хуки работают с массивами, о формате URL не знают. Базовый адрес сервера — константа `API_BASE_URL` из `shared/api/config.js`, путь ресурса (`/questions/public-questions`) — в самой функции запроса.
-6. Ответы на вопросы (`longAnswer`, `shortAnswer`) приходят из API как HTML-строки. Они выводятся через `dangerouslySetInnerHTML` только после `DOMPurify.sanitize`. Очистка выполняется в адаптере `fetchQuestions` (один раз при получении), компоненты получают уже безопасную строку. Обёртка — `<div>`, не `<p>`: внутри свои `<p>`, `<ul>`, `<h2>`. Стили задаются вложенными селекторами от обёртки (`.answer p`), классы из API игнорируются.
-7. Картинки вопросов (`imageSrc`) из API не выводятся (все `null`). На странице вопроса — общая заглушка из ассетов.
-8. Стили:
+6. Ответы на вопросы (`longAnswer`, `shortAnswer`) приходят из API как HTML-строки. Они выводятся через `dangerouslySetInnerHTML` только после `DOMPurify.sanitize`. Очистка выполняется в адаптерах `fetchQuestions` / `fetchQuestion` (один раз при получении) общей функцией `sanitizeAnswer` из `features/questions/lib`, компоненты получают уже безопасную строку. Выводит HTML **только** компонент `AnswerContent` (проп `html`): в нём `dangerouslySetInnerHTML` и все стили ответа, его используют и аккордеон, и страница вопроса. Обёртка — `<div>`, не `<p>`: внутри свои `<p>`, `<ul>`, `<h2>`. Стили задаются вложенными селекторами от обёртки (`.answer p`), классы из API игнорируются.
+7. `Chip` (кнопка с `aria-pressed`) — только для выбора в фильтрах. Некликабельные метки (навыки на странице вопроса) — `Tag` из `shared/ui`: `<span>`, внешне похож на чип, но не кнопка.
+8. Картинки вопросов (`imageSrc`) из API не выводятся (все `null`). На странице вопроса — общая заглушка из ассетов.
+9. Стили:
    - CSS Modules: `Component.module.css` рядом с компонентом;
    - общие значения (цвета, радиусы, тени, шрифты) — CSS-переменные в `src/index.css`, компоненты берут их через `var(--...)`;
    - шрифт Manrope подключается ссылкой Google Fonts в `index.html`;
