@@ -17,7 +17,7 @@ function ArrowIcon({ isNext }) {
     )
 }
 
-export function Pagination({ totalPages, currentPage, onPageChange }) {
+export function Pagination({ totalPages, currentPage, onPageChange, disabled }) {
 
     const pages = getPageRange(currentPage, totalPages);
 
@@ -32,7 +32,7 @@ export function Pagination({ totalPages, currentPage, onPageChange }) {
                         aria-label="Предыдущая страница"
                         type="button"
                         onClick={() => onPageChange(currentPage - 1)}
-                        disabled={currentPage === 1}
+                        disabled={disabled || currentPage === 1}
                     >
                         <ArrowIcon/>
                     </button>
@@ -51,6 +51,7 @@ export function Pagination({ totalPages, currentPage, onPageChange }) {
                             onClick={() => onPageChange(page)}
                             type="button"
                             aria-current={page === currentPage ? 'page' : undefined}
+                            disabled={disabled}
                         >
                             {page}
                         </button>
@@ -62,7 +63,7 @@ export function Pagination({ totalPages, currentPage, onPageChange }) {
                         aria-label="Следующая страница"
                         type="button"
                         onClick={() => onPageChange(currentPage + 1)}
-                        disabled={currentPage === totalPages}
+                        disabled={disabled || currentPage >= totalPages}
                     >
                         <ArrowIcon isNext/>
                     </button>

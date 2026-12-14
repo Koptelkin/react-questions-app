@@ -7,7 +7,7 @@ export function QuestionsSection({ isLoading, isError, questions, totalPages, cu
         <section className={styles.section} aria-labelledby="questions-title">
             <h2 className={styles.title} id="questions-title">Вопросы</h2>
             <QuestionList isLoading={isLoading} isError={isError} questions={questions}/>
-            <Pagination totalPages={totalPages} currentPage={currentPage} onPageChange={onPageChange}/>
+            <Pagination totalPages={totalPages} currentPage={currentPage} onPageChange={onPageChange} disabled={isLoading}/>
         </section>
     )
 }

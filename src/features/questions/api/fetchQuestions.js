@@ -15,6 +15,14 @@ const expandRanges = (ranges) => {
     })
 }
 
+const isValidQuestion = (question) => {
+    return typeof question === 'object' && 
+        question !== null && 
+        Number.isInteger(question.id) && 
+        typeof question.title === 'string' && 
+        question.title.length > 0
+}
+
 export const fetchQuestions = async (page, filters, controllerSignal) => {
 
     const urlParams = new URLSearchParams({
@@ -34,16 +42,26 @@ export const fetchQuestions = async (page, filters, controllerSignal) => {
         throw new Error(`Ошибка при выполнении запроса: ${response.status}`)
     }
     const body = await response.json();
-    const questions = body.data.map((question) => {
-        return {
-            id: question.id,
-            title: question.title,
-            //так как рендерю сырую разметку с сервера на всякий случай чищу от скриптов
-            answer: DOMPurify.sanitize(question.shortAnswer),
-            rating: question.rate,
-            complexity: question.complexity
-        }
-    })
+
+    if (!Array.isArray(body.data) || !Number.isFinite(body.total)) {
+        throw new Error('Были получены некорректные данные запроса')
+    }
+
+    const questions = body.data
+        .filter(question => isValidQuestion(question))
+        .map((question) => {
+            return {
+                id: question.id,
+                title: question.title,
+                //так как рендерю сырую разметку с сервера на всякий случай чищу от скриптов
+                answer: DOMPurify.sanitize(question.shortAnswer, {
+                    FORBID_TAGS: ['style'],
+                    FORBID_ATTR: ['style'],
+                }),
+                rating: Number.isFinite(question.rate) ? question.rate : '—',
+                complexity: Number.isFinite(question.complexity) ? question.complexity : '—'
+            }
+        })
     const totalPages = Math.ceil(body.total / PAGE_SIZE);
     return {questions, totalPages};
 }
