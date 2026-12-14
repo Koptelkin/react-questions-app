@@ -22,12 +22,12 @@ export function QuestionsPage() {
                 ...current,
                 [key]: value
             }, 1);
-        })
+        }, { replace: key === 'search' });
     }
 
     const handlePageChange = (newPage) => {
         setSearchParams(prev => {
-            return buildUrlParams(parseUrlParams(prev).filters, newPage)
+            return buildUrlParams(parseUrlParams(prev).filters, newPage);
         });
     }
 
