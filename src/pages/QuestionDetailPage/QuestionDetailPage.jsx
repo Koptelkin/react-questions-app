@@ -19,7 +19,11 @@ export function QuestionDetailPage() {
             <Link className={styles.link} to={listPath}>Вернуться к списку вопросов</Link>
         </main>
     );
-    if (isError) return <main className={styles.page}><p className={styles.status}>Не удалось загрузить вопрос</p></main>;
+    if (isError) return (
+        <main className={styles.page}>
+            <p className={styles.status}>Не удалось загрузить вопрос</p>
+            <Link className={styles.link} to={listPath}>Вернуться к списку вопросов</Link>
+        </main>);
     if (isLoading) return <main className={styles.page}><p className={styles.status}>Загрузка вопроса...</p></main>;
 
     return (
