@@ -2,12 +2,13 @@ import { useId, useState } from "react";
 import { QuestionMeta } from "../QuestionMeta/QuestionMeta";
 import { AnswerContent } from "../AnswerContent/AnswerContent";
 import styles from "./QuestionItem.module.css";
-import { Link } from "react-router";
+import { Link, useLocation } from "react-router";
 
 export function QuestionItem({ id, title, answer, rating, complexity }) {
 
     const [isOpen, setIsOpen] = useState(false);
     const questionInfoId = useId();
+    const location = useLocation();
 
     return (
         <li className={styles.item}>
@@ -28,7 +29,7 @@ export function QuestionItem({ id, title, answer, rating, complexity }) {
             <div className={styles.body} id={questionInfoId} hidden={!isOpen}>
                 <QuestionMeta rating={rating} complexity={complexity}/>
                 <AnswerContent html={answer} className={styles.answer}/>
-                <Link to={`/questions/${id}`}>
+                <Link to={`/questions/${id}`} state={{ listSearch: location.search }}>
                     Подробнее<span className="visually-hidden">: {title}</span>
                 </Link>
             </div>
