@@ -1,6 +1,6 @@
-import DOMPurify from 'dompurify';
 import { PAGE_SIZE } from '../constants';
 import { API_BASE_URL } from '../../../shared/api/config';
+import { sanitizeAnswer } from '../lib/sanitizeAnswer';
 
 // Разворачивает диапазоны вида 'начало-конец' в отдельные числа:
 // ['1-3', '9-10'] → [1, 2, 3, 9, 10]   
@@ -54,10 +54,7 @@ export const fetchQuestions = async (page, filters, controllerSignal) => {
                 id: question.id,
                 title: question.title,
                 //так как рендерю сырую разметку с сервера на всякий случай чищу от скриптов
-                answer: DOMPurify.sanitize(question.shortAnswer, {
-                    FORBID_TAGS: ['style'],
-                    FORBID_ATTR: ['style'],
-                }),
+                answer: sanitizeAnswer(question.shortAnswer),
                 rating: Number.isFinite(question.rate) ? question.rate : '—',
                 complexity: Number.isFinite(question.complexity) ? question.complexity : '—'
             }
