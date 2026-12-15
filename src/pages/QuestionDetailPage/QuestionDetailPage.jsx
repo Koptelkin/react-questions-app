@@ -13,17 +13,15 @@ export function QuestionDetailPage() {
     const listPath = { pathname: '/', search: listSearch };
     const { question, isLoading, isError, isNotFound } = useQuestion(id);
 
-    if (isNotFound) return (
+    const errorMessage = isNotFound ? 'Вопрос не найден' : 'Не удалось загрузить вопрос';
+
+    if (isNotFound || isError) return (
         <main className={styles.page}>
-            <p className={styles.status}>Вопрос не найден</p>
+            <p className={styles.status}>{errorMessage}</p>
             <Link className={styles.link} to={listPath}>Вернуться к списку вопросов</Link>
         </main>
     );
-    if (isError) return (
-        <main className={styles.page}>
-            <p className={styles.status}>Не удалось загрузить вопрос</p>
-            <Link className={styles.link} to={listPath}>Вернуться к списку вопросов</Link>
-        </main>);
+
     if (isLoading) return <main className={styles.page}><p className={styles.status}>Загрузка вопроса...</p></main>;
 
     return (
