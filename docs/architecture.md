@@ -112,7 +112,7 @@ QuestionDetailPage             ← useParams → id, useQuestion(id); загру
 │   └── AnswerCard             «Развёрнутый ответ» (longAnswer), сворачивается: «Развернуть»
 │       └── AnswerContent
 └── QuestionDetails (aside)
-    ├── уровень: QuestionMeta
+    ├── уровень: QuestionMeta (variant="details": сначала сложность, отступ меньше)
     ├── навыки: Tag ×N (questionSkills → title, без иконок, не кликабельные)
     ├── ключевые слова (keywords → «#слово», просто текст)
     └── автор (createdBy.username)
@@ -191,7 +191,8 @@ src/
 | Фильтры | URL, читает `QuestionsPage` | `useSearchParams`, передаются пропсами в `FiltersPanel` |
 | Страница | URL, параметр `page` | при смене фильтра удаляется из URL (= 1) |
 | Вопрос на отдельной странице / загрузка / ошибка | `useQuestion(id)` в `QuestionDetailPage` | `useState` + `useEffect`, `AbortController` |
-| Развёрнут ли длинный ответ | `AnswerCard` | `useState(false)` |
+| Развёрнут ли длинный ответ | `AnswerCard` (проп `collapsible`) | `useState(false)`. Свёрнутая высота — константа `COLLAPSED_HEIGHT` (660px) |
+| Помещается ли длинный ответ | `AnswerCard` | `useState(false)` + `ResizeObserver`: кнопка «Развернуть» и градиент появляются, только если ответ выше `COLLAPSED_HEIGHT` |
 | Данные / загрузка / ошибка | `useQuestions(filters, page)` | `useState` + `useEffect` внутри хука |
 | Открыт ли вопрос | `QuestionItem` | свой `useState(false)` в каждом вопросе: открыть можно несколько одновременно |
 | Справочники фильтров / загрузка / ошибка | `useFilterOptions()` в `RemoteFiltersGroups` | `useState` + `useEffect`, один раз при монтировании; оба запроса параллельно через `Promise.all` |
@@ -209,12 +210,12 @@ src/
 5. Строка запроса собирается в одном месте, в `fetchQuestions`. Компоненты и хуки работают с массивами, о формате URL не знают. Базовый адрес сервера — константа `API_BASE_URL` из `shared/api/config.js`, путь ресурса (`/questions/public-questions`) — в самой функции запроса.
 6. Ответы на вопросы (`longAnswer`, `shortAnswer`) приходят из API как HTML-строки. Они выводятся через `dangerouslySetInnerHTML` только после `DOMPurify.sanitize`. Очистка выполняется в адаптерах `fetchQuestions` / `fetchQuestion` (один раз при получении) общей функцией `sanitizeAnswer` из `features/questions/lib`, компоненты получают уже безопасную строку. Выводит HTML **только** компонент `AnswerContent` (проп `html`): в нём `dangerouslySetInnerHTML` и все стили ответа, его используют и аккордеон, и страница вопроса. Обёртка — `<div>`, не `<p>`: внутри свои `<p>`, `<ul>`, `<h2>`. Стили задаются вложенными селекторами от обёртки (`.answer p`), классы из API игнорируются.
 7. `Chip` (кнопка с `aria-pressed`) — только для выбора в фильтрах. Некликабельные метки (навыки на странице вопроса) — `Tag` из `shared/ui`: `<span>`, внешне похож на чип, но не кнопка.
-8. Картинки вопросов (`imageSrc`) из API не выводятся (все `null`). На странице вопроса — общая заглушка из ассетов.
+8. Картинки вопросов (`imageSrc`) из API не выводятся (все `null`). На странице вопроса — общая заглушка `src/assets/question-placeholder.png`.
 9. Стили:
    - CSS Modules: `Component.module.css` рядом с компонентом;
    - общие значения (цвета, радиусы, тени, шрифты) — CSS-переменные в `src/index.css`, компоненты берут их через `var(--...)`;
    - шрифт Manrope подключается ссылкой Google Fonts в `index.html`;
-   - только десктоп, мобильной версии нет. Макет в две колонки: вопросы (`flex: 1`) и фильтры (370px);
+   - только десктоп, мобильной версии нет. Список — две колонки: вопросы (`flex: 1`) и фильтры (370px). Страница вопроса по своему макету: карточки (`flex: 1`) и `QuestionDetails` (392px), промежуток 20px;
    - состояния оформляются по ARIA-атрибутам, без отдельных классов: `[aria-pressed="true"]` (чип), `[aria-current="page"]` (страница), `[aria-expanded="true"]` (поворот шеврона);
    - на тело аккордеона `display` не ставится, чтобы не перебить `hidden`;
    - иконки (шеврон, стрелки пагинации) — inline SVG с `aria-hidden` и `stroke="currentColor"`, цвет задаётся через `color`;

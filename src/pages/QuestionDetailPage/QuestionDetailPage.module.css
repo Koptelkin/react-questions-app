@@ -1,0 +1,43 @@
+/* Ширина по макету: 1216px содержимого + поля по 24px */
+.page {
+    max-width: 1264px;
+    margin: 0 auto;
+    padding: 24px;
+}
+
+.back {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 24px;
+    color: var(--color-accent);
+    font-weight: 500;
+    line-height: 1.3;
+    text-decoration: none;
+}
+
+/* flex-start: правая карточка не растягивается на высоту левой колонки */
+.columns {
+    display: flex;
+    align-items: flex-start;
+    gap: 20px;
+}
+
+/* min-width: 0 — чтобы длинный блок кода прокручивался внутри себя,
+   а не выталкивал правую колонку за край */
+.content {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    gap: 20px;
+    min-width: 0;
+}
+
+.status {
+    margin: 0 0 12px;
+    color: var(--color-text-secondary);
+}
+
+.link {
+    color: var(--color-accent);
+}

@@ -1,0 +1,35 @@
+.header {
+    display: flex;
+    align-items: flex-start;
+    gap: 16px;
+    padding: 24px;
+    background-color: var(--color-surface);
+    border-radius: var(--radius-l);
+    box-shadow: var(--shadow-card);
+}
+
+.image {
+    flex-shrink: 0;
+    border-radius: var(--radius-m);
+    object-fit: cover;
+}
+
+/* min-width: 0 разрешает тексту сжиматься: длинное слово не растянет карточку */
+.text {
+    min-width: 0;
+    padding-top: 4px;
+    overflow-wrap: anywhere;
+}
+
+.title {
+    margin: 0;
+    font-size: 24px;
+    font-weight: 500;
+    line-height: 1.2;
+}
+
+.description {
+    margin: 10px 0 0;
+    color: var(--color-text-secondary);
+    line-height: 1.3;
+}

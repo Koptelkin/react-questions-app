@@ -20,7 +20,8 @@
     padding-left: 24px;
 }
 
-.answer h3 {
+/* Авторы ответов используют заголовки разных уровней, выглядят они одинаково */
+.answer :is(h2, h3, h4, h5) {
     margin: 16px 0 8px;
     font-size: 18px;
     font-weight: 600;
